@@ -1,6 +1,7 @@
 package br.com.matheus.christmas;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
@@ -90,6 +91,14 @@ public final class MainActivity extends Activity {
     }
 
     public final class Images {
+        @JavascriptInterface public boolean online() {
+            return OnlinePlayer.online(MainActivity.this);
+        }
+
+        @JavascriptInterface public void openMedia(String url, boolean outside) {
+            runOnUiThread(() -> OnlinePlayer.open(MainActivity.this, url, outside));
+        }
+
         @JavascriptInterface public void exportPng(String name, String data, boolean share) {
             try {
                 if (!("arvore".equals(name) || "cartao".equals(name)) ||
@@ -100,7 +109,12 @@ public final class MainActivity extends Activity {
                 if (share) {
                     File folder = new File(getCacheDir(), "cards");
                     folder.mkdirs();
-                    File file = new File(folder, name + ".png");
+                    // A destination may still be reading a previous share.
+                    File[] old = folder.listFiles();
+                    if (old != null) for (File f : old) {
+                        if (f.isFile() && f.lastModified() < System.currentTimeMillis() - 86400000L) f.delete();
+                    }
+                    File file = File.createTempFile(name + "-", ".png", folder);
                     try (OutputStream out = new FileOutputStream(file)) { out.write(bytes); }
                     Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", file);
                     Intent send = new Intent(Intent.ACTION_SEND).setType("image/png")
@@ -118,7 +132,7 @@ public final class MainActivity extends Activity {
                         try (OutputStream out = getContentResolver().openOutputStream(uri)) { out.write(bytes); }
                         values.clear();
                         values.put(MediaStore.Images.Media.IS_PENDING, 0);
-                        getContentResolver().update(uri, values, null, null);
+                        if (getContentResolver().update(uri, values, null, null) != 1) throw new IOException();
                     } catch (Exception e) {
                         getContentResolver().delete(uri, null, null);
                         throw e;

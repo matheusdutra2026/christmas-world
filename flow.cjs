@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const fs = require("node:fs");
-const url = process.env.BASE_URL || "http://127.0.0.1:8000";
+const url = process.env.BASE_URL || "http://127.0.0.1:8021";
 async function flow(browser, width, height) {
   const mobile = width < 700;
   const page = await browser.newPage({

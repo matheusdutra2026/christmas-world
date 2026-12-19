@@ -5,5 +5,5 @@ if (-not (Test-Path -LiteralPath $runtime)) {
     $runtime = (Get-Command python).Source
 }
 Remove-Item Env:PORT -ErrorAction SilentlyContinue
-Write-Host 'Christmas World em http://127.0.0.1:8000/ (Ctrl+C para parar)'
-& $runtime app.py @args
+Write-Host 'Christmas World em http://127.0.0.1:8021/ (Ctrl+C para parar)'
+& $runtime app.py --local-port 8021 @args

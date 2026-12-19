@@ -803,3 +803,144 @@ summary {
 #days:has(#loadingCalendar) {
   display: block;
 }
+#stage {
+  position: relative;
+  margin: 0 auto 12px;
+}
+#stage canvas {
+  display: block;
+  margin: 0 auto;
+  border-radius: 16px;
+  width: 100%;
+}
+#stage canvas + canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+dialog.lit::backdrop {
+  background: #01051bea;
+}
+dialog.lit {
+  border-color: #ffdc8a;
+  box-shadow: 0 6px 90px #efb34726;
+}
+#clue {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  font: 600 15px monospace;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+  background: #04132cdd;
+  border-radius: 30px;
+}
+#clue span {
+  font:
+    13px "Segoe UI",
+    sans-serif;
+  letter-spacing: 0;
+}
+#console {
+  background: #031b26;
+  padding: 18px;
+  text-align: left;
+  border-radius: 18px;
+  border: 1px solid #6cb8aa;
+}
+#screen {
+  white-space: pre-wrap;
+  min-height: 10em;
+  color: #a5f5d7;
+  text-shadow: 0 0 12px #4fe0a84a;
+  font:
+    15px/1.45 Consolas,
+    monospace;
+}
+#console label {
+  display: inline-block;
+  width: calc(100% - 106px);
+  margin-right: 6px;
+}
+#cmd {
+  font-family: monospace;
+}
+#shortcuts {
+  margin: 14px auto;
+}
+#relics summary canvas {
+  width: 36px;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.preview small {
+  margin-bottom: 10px;
+}
+#writing button {
+  font-size: 13px;
+  padding: 8px;
+}
+#writing .row {
+  gap: 4px;
+}
+@media (max-width: 700px) {
+  #stage {
+    width: min(100%, 35svh);
+    min-width: 208px;
+  }
+  #clue {
+    bottom: auto;
+    top: 83%;
+    left: 63%;
+    font-size: 17px;
+    padding: 10px 15px;
+  }
+  #clue span {
+    display: none;
+  }
+  #writing button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #console {
+    padding: 12px;
+  }
+}
+
+#links {
+  margin: 10px 0;
+  text-align: center;
+  background: #091d37;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#links summary {
+  color: var(--gold);
+  font-weight: 600;
+}
+#mediaStatus {
+  font-size: 14px;
+}
+#embed iframe {
+  border: 0;
+  width: 100%;
+  display: block;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+#external {
+  max-width: 100%;
+}
+#media {
+  overflow-wrap: anywhere;
+}
+#seeCard {
+  display: none;
+}
+@media (max-width: 700px) {
+  #seeCard {
+    display: block;
+    width: 100%;
+  }
+}

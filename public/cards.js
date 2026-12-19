@@ -1,3 +1,4 @@
+import { writing } from "./phrases.js";
 import { paint } from "./tree.js";
 import { images, themes, postcards } from "./data.js";
 const $ = (id) => document.getElementById(id);
@@ -15,8 +16,8 @@ export function cardEditor(s, save, show, notice, studio) {
   return function cards() {
     show(
       "Casa dos cartões",
-      `<div class="split"><canvas id="card" width="1080" height="1350" aria-label="Prévia do cartão"></canvas><div><div class="row" id="models"></div>
- <label>Destinatário<input maxlength="60" id="name" placeholder="Nome"></label><label>Mensagem<textarea id="message" maxlength="500" rows="4"></textarea></label><button class="primary block" id="png">Baixar PNG</button><button id="share" hidden>Compartilhar</button> <button data-go="studio">Editar árvore</button></div></div>`,
+      `<div class="split"><div class="preview"><small>Prévia do cartão</small><canvas id="card" width="1080" height="1350" aria-label="Prévia do cartão"></canvas></div><div><div class="row" id="models"></div>
+ <label>Destinatário<input maxlength="60" id="name" placeholder="Nome"></label><label>Mensagem<textarea id="message" maxlength="500" rows="4"></textarea></label><button id="seeCard">Ver prévia</button><button class="primary block" id="png">Baixar PNG</button><button id="share" hidden>Compartilhar</button> <button data-go="studio">Editar árvore</button></div></div>`,
       true,
     );
     const cv = $("card"),
@@ -161,6 +162,12 @@ export function cardEditor(s, save, show, notice, studio) {
         render();
       };
     }
+    writing($("message"));
+    $("seeCard").onclick = () => {
+      cv.tabIndex = -1;
+      cv.focus({ preventScroll: true });
+      cv.scrollIntoView({ block: "center" });
+    };
     $("png").onclick = () => download(cv, "cartao");
     if (window.ChristmasAndroid) {
       $("share").hidden = false;

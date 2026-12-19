@@ -1,7 +1,9 @@
+import { mediaControls } from "./media.js";
 import { tracks } from "./data.js";
 import { icon } from "./icons.js";
 export function radio(s, save, show, notice) {
   const $ = (id) => document.getElementById(id);
+  let closeMedia;
   let ctx,
     source,
     volume,
@@ -88,6 +90,7 @@ export function radio(s, save, show, notice) {
     sync();
   }
   async function play() {
+    closeMedia?.();
     const ticket = ++request;
     try {
       ctx ||= new AudioContext();
@@ -139,8 +142,9 @@ export function radio(s, save, show, notice) {
       `<select id="tracks" aria-label="Faixa">${tracks.map((t) => "<option>" + t[0] + "</option>").join("")}</select>
  <input type="range" step=".1" min="0" id="seek" aria-label="Progresso"><output id="elapsed"></output>
  <div class="row controls"><button id="prev" aria-label="Anterior">${icon("prev")}</button><button id="play"></button><button id="stop" aria-label="Parar">${icon("stop")}</button><button id="next" aria-label="Próxima">${icon("next")}</button><button id="shuffle">Aleatório</button></div>
- <label>Volume da rádio<input type="range" min="0" max="1" step=".01" id="volume" value="${s.volume}"></label>`,
+ <label>Volume da rádio<input type="range" min="0" max="1" step=".01" id="volume" value="${s.volume}"></label><section id="media"></section>`,
     );
+    closeMedia = mediaControls($("media"), () => pause());
     $("tracks").onchange = (e) => change(e.target.selectedIndex);
     $("play").onclick = $("toggle").onclick;
     $("stop").onclick = () => pause(true);

@@ -68,7 +68,23 @@ export function ornament(c, id, x, y, r = 15) {
     c.font = "bold " + r * 2.15 + 'px "Segoe UI Symbol",sans-serif';
     c.textAlign = "center";
     c.textBaseline = "middle";
-    if (id === 10) {
+    if (id === 18) {
+      c.shadowColor = "#ffd579";
+      c.shadowBlur = 24;
+      c.fillStyle = "#ffdc79";
+      c.fillRect(-9, -8, 18, 19);
+      c.strokeStyle = "#922b34";
+      c.lineWidth = 3;
+      c.strokeRect(-9, -8, 18, 19);
+      c.fillStyle = "#d43a38";
+      c.beginPath();
+      c.moveTo(-14, -8);
+      c.lineTo(0, -17);
+      c.lineTo(14, -8);
+      c.fill();
+      c.fillRect(-13, 11, 26, 4);
+      dot(c, 0, 1, 5, "#fffbd6");
+    } else if (id === 10) {
       c.beginPath();
       c.moveTo(-r, r * 0.6);
       c.bezierCurveTo(-r * 0.5, 0, -r, -r, 0, -r);

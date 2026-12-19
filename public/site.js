@@ -1,3 +1,4 @@
+import { tale, collection, secret, bonus } from "./secrets.js";
 import { download, cardEditor } from "./cards.js";
 import { icon } from "./icons.js";
 import { themes, images, gifts, names, postcards } from "./data.js";
@@ -118,7 +119,7 @@ function drawMap() {
 function reward(id) {
   show(
     "Novo enfeite",
-    `<div class="reward"></div><h3>${names[id]}</h3><p>Já está na sua coleção.</p><button class="primary" id="use">Usar na árvore</button> <button data-go="village">Voltar à vila</button>`,
+    `<div class="reward"></div><h3>${names[id]}</h3><p>${tale(id)}</p><button class="primary" id="use">Usar na árvore</button> <button data-go="village">Voltar à vila</button>`,
   );
   panel.querySelector(".reward").append(swatch(id));
   $("use").onclick = () => studio(id);
@@ -129,6 +130,7 @@ const unlocked = () => [
   2,
   3,
   4,
+  ...(s.lantern ? [bonus] : []),
   ...s.found.map((i) => i + 5),
   ...new Set(
     Object.values(s.days)
@@ -141,7 +143,7 @@ let past = [],
 function studio(tool = 0) {
   show(
     "Oficina da árvore",
-    `<div class="split"><div><canvas id="tree" width="1080" height="1200" tabindex="0" aria-label="Árvore. Use setas para posicionar, Enter para aplicar, Tab para acessar os controles."></canvas>
+    `<div class="split"><div><div id="stage"><canvas id="tree" width="1080" height="1200" tabindex="0" aria-label="Árvore. Use setas para posicionar, Enter para aplicar, Tab para acessar os controles."></canvas></div>
  <div class="row tools"><button id="undo">Desfazer</button><button id="redo">Refazer</button><button id="remove">Remover</button></div></div>
  <div><div id="palette" class="row"></div><p id="hint" aria-live="polite"></p>
  <div id="selects"></div><div class="row"><button id="reset">Restaurar</button><button id="export">Baixar árvore</button></div>
@@ -155,6 +157,7 @@ function studio(tool = 0) {
       ribbon: ["Guirlanda", "Sem fita", "Vermelha", "Dourada"],
       star: ["Estrela", "Ouro", "Prata", "Cobre"],
     };
+  let curtain;
   let selected = -1,
     cursor = null,
     drag;
@@ -168,6 +171,11 @@ function studio(tool = 0) {
   const hit = ([x, y]) =>
     s.tree.items.findLastIndex(([, a, b]) => Math.hypot(a - x, b - y) < 18);
   function draw() {
+    curtain?.remove();
+    modal.classList.toggle("lit", s.tree.lit);
+    $("make").textContent = s.tree.lit
+      ? "Salvar cena como cartão"
+      : "Criar cartão";
     paint(cv, s.tree, selected, cursor);
     cv.classList.toggle("glowing", s.tree.lit && s.tree.lights !== 2);
     $("undo").disabled = !past.length;
@@ -325,15 +333,29 @@ function studio(tool = 0) {
     });
     if (s.tree.lit) {
       fx();
-      if (!s.reduce)
-        cv.animate(
+      modal.scrollTop = 0;
+      if (!s.reduce) {
+        // Reveal the lit canvas from the bottom. Exports always use the finished frame.
+        curtain = document.createElement("canvas");
+        curtain.width = cv.width;
+        curtain.height = cv.height;
+        paint(curtain, { ...s.tree, lit: false });
+        curtain.setAttribute("aria-hidden", "true");
+        $("stage").append(curtain);
+        const layer = curtain;
+        layer.animate(
+          [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }],
+          { duration: 1850, fill: "forwards", easing: "ease-in-out" },
+        ).onfinish = () => layer.remove();
+        $("stage").animate(
           [
-            { filter: "brightness(.5)" },
-            { filter: "brightness(1.65)" },
-            { filter: "none" },
+            { transform: "scale(1)" },
+            { transform: "scale(1.045)", offset: 0.83 },
+            { transform: "scale(1.025)" },
           ],
-          1100,
+          { duration: 2200, fill: "none" },
         );
+      }
     }
   };
   $("export").onclick = () => {
@@ -514,8 +536,9 @@ function album() {
             "</details>",
         )
         .join("") +
-      '<h3>Advento</h3><p id="collection"></p><div class="row"><button data-go="village">Explorar a vila</button><button data-go="studio">Minha árvore</button><button id="restart">Reiniciar caça</button></div>',
+      '<h3>Enfeites com história</h3><div id="relics"></div><h3>Advento</h3><p id="collection"></p><div class="row"><button data-go="village">Explorar a vila</button><button data-go="studio">Minha árvore</button><button id="restart">Reiniciar caça</button></div>',
   );
+  collection(unlocked(), studio);
   $("collection").textContent =
     Object.entries(s.days)
       .map(([k, d]) =>
@@ -680,6 +703,7 @@ function choose() {
   );
 }
 const routes = {
+  secret: () => secret(s, save, show, studio, fx),
   village,
   studio,
   calendar,

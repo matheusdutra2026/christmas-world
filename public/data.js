@@ -19,7 +19,7 @@ export const names = [
   "Pinho",
   "Gota",
   "Neve azul",
-  "Doce",
+  "Lanterna do relojoeiro",
 ];
 export const gifts = [
   [12, 76, "À esquerda, perto da neve"],
