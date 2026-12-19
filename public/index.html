@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f7c775' d='M16 1L6 14H10L2 28H30L22 14H26Z'/%3E%3C/svg%3E"
+    />
+    <title>Christmas World • Vila de Natal</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <main>
+      <img
+        id="scene"
+        src="alpes.webp"
+        alt="Pinheiro iluminado na vila de Natal"
+      /><canvas id="windows" hidden></canvas>
+      <div id="snow"></div>
+      <header>
+        <button id="home" aria-label="Christmas World, início">
+          <i data-icon="tree"></i>Christmas World
+        </button>
+        <nav>
+          <button data-go="village">Vila</button
+          ><button data-go="studio">Minha árvore</button
+          ><button data-go="calendar">Advento</button
+          ><button data-go="cards">Cartões</button
+          ><button data-go="album">Álbum</button>
+        </nav>
+        <div class="row">
+          <button
+            class="round"
+            data-go="album"
+            aria-label="Presentes encontrados"
+          >
+            <i data-icon="gift"></i><span id="count"></span></button
+          ><button class="round" data-go="settings" aria-label="Ajustes">
+            <i data-icon="gear"></i></button
+          ><button class="round" id="menu" data-go="menu" aria-label="Menu">
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </header>
+      <section id="welcome">
+        <h1>Christmas <em>World</em></h1>
+        <div class="legend">Até o Natal</div>
+        <div id="clock">Sincronizando…</div>
+      </section>
+      <button id="enter" class="primary" data-go="village">
+        Explorar a vila <i data-icon="arrow"></i>
+      </button>
+      <section id="map" hidden>
+        <div id="intro">
+          <h2>Praça de Natal</h2>
+          <button data-go="album" id="progress"></button>
+        </div>
+        <button class="place" data-go="studio">
+          <i data-icon="tree"></i>Oficina da árvore
+        </button>
+        <button class="place" data-go="radio">
+          <i data-icon="music"></i>Rádio
+        </button>
+        <button class="place" data-go="cards">
+          <i data-icon="mail"></i>Cartões
+        </button>
+        <button class="place" data-go="calendar">
+          <i data-icon="date"></i>Advento
+        </button>
+        <div id="gifts"></div>
+      </section>
+      <footer>
+        <div id="mini">
+          <button id="toggle" aria-label="Reproduzir"></button
+          ><button data-go="radio">
+            <small>Rádio de Natal</small><span id="title"></span></button
+          ><button id="skip" aria-label="Próxima faixa">
+            <i data-icon="next"></i>
+          </button>
+        </div>
+        <button id="theme" data-go="themes">
+          <i data-icon="mountain"></i><span></span><i data-icon="up"></i>
+        </button>
+      </footer>
+    </main>
+    <dialog aria-labelledby="heading">
+      <div class="top">
+        <h2 id="heading"></h2>
+        <button id="close" class="round" aria-label="Fechar">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div id="panel"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>
