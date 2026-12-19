@@ -81,12 +81,14 @@ modal.onclick = (e) => {
 function village() {
   modal.close();
   $("map").hidden = false;
+  $("treeEntry").hidden = true;
   $("welcome").hidden = $("enter").hidden = true;
   drawMap();
   document.querySelector(".place").focus({ preventScroll: true });
 }
 $("home").onclick = () => {
   $("map").hidden = true;
+  $("treeEntry").hidden = false;
   $("welcome").hidden = $("enter").hidden = false;
   history.replaceState(null, "", location.pathname);
 };
@@ -167,6 +169,7 @@ function studio(tool = 0) {
     s.tree.items.findLastIndex(([, a, b]) => Math.hypot(a - x, b - y) < 18);
   function draw() {
     paint(cv, s.tree, selected, cursor);
+    cv.classList.toggle("glowing", s.tree.lit && s.tree.lights !== 2);
     $("undo").disabled = !past.length;
     $("redo").disabled = !future.length;
     $("remove").disabled = selected < 0;
@@ -206,7 +209,11 @@ function studio(tool = 0) {
       "beforeend",
       `<label>${label}<select id="${k}">${opts.map((o) => "<option>" + o + "</option>").join("")}</select></label>`,
     );
-    $(k).onchange = (e) => edit((t) => (t[k] = e.target.selectedIndex));
+    $(k).onchange = (e) =>
+      edit((t) => {
+        t[k] = e.target.selectedIndex;
+        if (k === "lights") t.lit = t.lights !== 2;
+      });
   }
   for (const id of unlocked()) {
     const b = document.createElement("button");
@@ -341,29 +348,49 @@ function studio(tool = 0) {
   draw();
 }
 const cards = cardEditor(s, save, show, notice, studio);
-let info, end, refresh;
+let info,
+  end,
+  refresh,
+  generation = 0;
 async function api(path) {
-  const r = await fetch("/api/" + path, { signal: AbortSignal.timeout(6500) });
-  if (!r.ok) throw Error();
-  return r.json();
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    window.ChristmasAndroid ? 30000 : 6500,
+  );
+  try {
+    const r = await fetch("/api/" + path, { signal: controller.signal });
+    if (!r.ok) throw Error();
+    return await r.json();
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 async function sync() {
+  const request = ++generation;
   const previous = info?.date;
   clearTimeout(refresh);
   try {
     const data = await api("natal");
+    if (request !== generation) return;
     if (!data.date) throw Error();
     info = data;
     end = Date.now() + info.seconds * 1000;
     tick();
     refresh = setTimeout(sync, Math.min(60000, info.refresh * 1000 + 150));
   } catch {
+    if (request !== generation) return;
     info = null;
     $("clock").innerHTML = '<button id="retry">Reconectar contagem</button>';
     $("retry").onclick = sync;
     refresh = setTimeout(sync, 15000);
   }
-  if (modal.open && $("days") && previous !== info?.date) calendar();
+  if (
+    modal.open &&
+    $("days") &&
+    (previous !== info?.date || $("loadingCalendar"))
+  )
+    calendar();
 }
 function tick() {
   if (!info) return;
@@ -394,6 +421,11 @@ document.addEventListener("visibilitychange", () => {
 function calendar() {
   show("Calendário do Advento", '<div id="days"></div>');
   if (!info) {
+    if (info === undefined) {
+      $("days").innerHTML =
+        '<p id="loadingCalendar">Consultando o calendário…</p>';
+      return;
+    }
     $("days").innerHTML =
       '<p>Calendário indisponível.</p><button id="retryCal">Tentar novamente</button>';
     $("retryCal").onclick = sync;
@@ -414,19 +446,24 @@ function calendar() {
       open = s.days[key];
     b.disabled = d > info.day;
     b.textContent = d + (open && !b.disabled ? " ✓" : "");
-    b.className = open ? "visited" : "";
+    b.className = open && !b.disabled ? "visited" : "";
     b.ariaLabel =
       "Dia " +
       d +
       (b.disabled ? ", bloqueado" : open ? ", aberto" : ", disponível");
     b.onclick = async () => {
       try {
-        const data = await api("advento/" + d);
-        if (data.year !== year) return sync();
+        if ($("days").ariaBusy === "true") return;
+        const grid = $("days");
+        grid.ariaBusy = "true";
+        const data = await api("advento/" + d).finally(
+          () => (grid.ariaBusy = "false"),
+        );
+        if (data.year !== year || !b.isConnected || !modal.open) return sync();
         s.days[key] = data;
         save();
         fx();
-        if (!modal.open || !$("days")) return;
+        if (!modal.open || !b.isConnected) return;
         if (data.kind === "ornament") return reward(data.value + 10);
         if (data.kind === "story")
           show(
@@ -490,6 +527,18 @@ function album() {
       )
       .join(" · ") ||
     "Abra datas em dezembro para colecionar histórias, cartões e enfeites.";
+  for (const [key, entry] of Object.entries(s.days)) {
+    if (entry.kind !== "story") continue;
+    const detail = document.createElement("details"),
+      summary = document.createElement("summary");
+    summary.textContent =
+      "Reler história de " +
+      key.split("-")[1] +
+      " de dezembro de " +
+      key.split("-")[0];
+    detail.append(summary, document.createTextNode(entry.value));
+    $("collection").append(detail);
+  }
   $("restart").onclick = () => {
     if (
       confirm("Reiniciar a caça? Os enfeites já colocados ficam na árvore.")

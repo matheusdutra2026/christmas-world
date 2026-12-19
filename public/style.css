@@ -762,3 +762,44 @@ summary {
     top: 56% !important;
   }
 }
+
+#treeEntry {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 40%;
+  height: 40%;
+  width: min(22vw, 32vh);
+  background: transparent;
+  border: 0;
+}
+#treeEntry:hover:enabled {
+  box-shadow: none;
+  background: radial-gradient(ellipse, #ffe3a532, transparent 68%);
+}
+@media (max-aspect-ratio: 1/1) {
+  #treeEntry {
+    width: 46%;
+    top: 45%;
+    height: 33%;
+  }
+}
+#tree.glowing {
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.12) saturate(1.16);
+  }
+}
+#collection details {
+  margin: 6px auto;
+  line-height: 1.5;
+}
+#days:has(#retryCal),
+#days:has(#loadingCalendar) {
+  display: block;
+}

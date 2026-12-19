@@ -161,14 +161,14 @@ export function paint(canvas, t, selected = -1, cursor = null) {
       const h = y + 17 * Math.cos((x / w) * 4 + j);
       if (t.ribbon)
         dot(c, 180 + x, h, 3, t.ribbon === 1 ? "#bd2439" : "#f8cd74");
-      if ((x + w) % 14 === 0 && t.lights !== 2) {
+      if ((x + w) % 14 === 0 && t.lights !== 2 && t.lit) {
         c.shadowColor = "#ffbb38";
-        c.shadowBlur = t.lit ? 28 : 5;
+        c.shadowBlur = 28;
         dot(
           c,
           180 + x,
           y + 18 - 13 * Math.cos((x / w) * 5),
-          t.lit ? 4 : 2.3,
+          4,
           t.lights ? colors[((x + w) / 14) % 4] : "#fff6ac",
         );
         c.shadowBlur = 0;

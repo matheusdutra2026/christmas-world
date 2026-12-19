@@ -30,3 +30,15 @@ node flow.cjs
 ```
 
 O roteiro usa 360 × 760 e 390 × 844 com toque emulado e 1366 × 768 no desktop. Cobre decoração, presentes, recarga, PNGs, rádio, Advento, preferências, foco e falhas. Para testar as recompensas fora de dezembro, inicie o servidor com `--dev-at`.
+
+## APK de teste
+
+Android 10 ou posterior, ARM64 ou x86-64, com Android System WebView atualizado. O APK inclui os cenários, a rádio e o Python via Chaquopy. A API local aplica as mesmas regras do site, usando o relógio do dispositivo em America/Sao_Paulo. Funciona sem rede. Alterar o relógio do Android pode alterar as liberações locais. A coleção do aplicativo é independente do navegador.
+
+Para compilar, use JDK 17 ou 21, Android SDK 35 com Build Tools 34.0.0 e Python 3.12 no PATH (ou defina BUILD_PYTHON com o caminho do executável). Defina ANDROID_HOME e JAVA_HOME. Na raiz, execute no Windows:
+
+```powershell
+.\android\gradlew.bat -p android assembleDebug
+```
+
+O Gradle gera `android/build/outputs/apk/debug/ChristmasWorld-debug.apk`. A assinatura de depuração serve para testes. Para conferir no Android, salve uma árvore e um cartão em **Imagens → Christmas World**, abra o compartilhamento e confira o progresso depois de fechar e reabrir o app. O teste web simula a ponte de exportação.

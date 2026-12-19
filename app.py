@@ -6,7 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from advent import TZ, status, surprise
+from advent import TZ, api_response
 
 PUBLIC = Path(__file__).resolve().parent / "public"
 
@@ -27,14 +27,9 @@ class Handler(SimpleHTTPRequestHandler):
         if not path.startswith('/api/'):
             return super().do_GET()
         now = datetime.now(TZ) + self.offset
-        if path == '/api/natal':
-            data = status(now)
-        elif path.startswith('/api/advento/') and path.split('/')[-1].isdecimal():
-            data = surprise(now, int(path.split('/')[-1][:4]))
-        else:
-            return self.send_error(404)
-        body = json.dumps(data or {'error': 'Data indisponível'}).encode()
-        self.send_response(200 if data else 403)
+        code, data = api_response(path, now)
+        body = json.dumps(data).encode()
+        self.send_response(code)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(body)))

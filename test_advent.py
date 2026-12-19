@@ -55,3 +55,12 @@ class ServerTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 thread.join()
+
+    def test_rejects_malformed_advent_paths(self):
+        from advent import api_response, TZ
+        now = datetime(2026, 12, 24, tzinfo=TZ)
+        for suffix in ['0', '25', 'foo/1', '00123', '1/2', '1/', '-1', '']:
+            with self.subTest(suffix=suffix):
+                self.assertEqual(api_response('/api/advento/' + suffix, now)[0], 404)
+        for day in range(1, 25):
+            self.assertEqual(api_response(f'/api/advento/{day}', now)[0], 200)

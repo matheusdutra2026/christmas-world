@@ -2,6 +2,10 @@ import { paint } from "./tree.js";
 import { images, themes, postcards } from "./data.js";
 const $ = (id) => document.getElementById(id);
 export function download(cv, name) {
+  if (window.ChristmasAndroid) {
+    window.ChristmasAndroid.exportPng(name, cv.toDataURL(), false);
+    return;
+  }
   const a = document.createElement("a");
   a.href = cv.toDataURL();
   a.download = name + ".png";
@@ -84,7 +88,12 @@ export function cardEditor(s, save, show, notice, studio) {
       ][i];
       c.fillStyle = bg;
       c.fillRect(0, 0, 1080, 1350);
-      let h = s.message.length > 190 ? 660 : 840;
+      let breaks = 0;
+      const text = s.message
+        .trim()
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(/\n/g, () => (++breaks < 12 ? "\n" : " "));
+      const h = text.length > 190 || text.split("\n").length > 4 ? 660 : 840;
       const scale = Math.max(1080 / img.width, h / img.height);
       c.save();
       c.beginPath();
@@ -124,8 +133,8 @@ export function cardEditor(s, save, show, notice, studio) {
       do {
         c.font = size + "px Georgia";
         lines = [""];
-        for (const word of s.message
-          .replace(/\s+/g, " ")
+        for (const word of text
+          .replace(/[^\S\n]+/g, " ")
           .trim()
           .split(/(\s+)/)) {
           if (c.measureText(lines.at(-1) + word).width > 890 && lines.at(-1))
@@ -153,7 +162,11 @@ export function cardEditor(s, save, show, notice, studio) {
       };
     }
     $("png").onclick = () => download(cv, "cartao");
-    if (navigator.share) {
+    if (window.ChristmasAndroid) {
+      $("share").hidden = false;
+      $("share").onclick = () =>
+        window.ChristmasAndroid.exportPng("cartao", cv.toDataURL(), true);
+    } else if (navigator.share) {
       $("share").hidden = false;
       $("share").onclick = () =>
         cv.toBlob(async (blob) => {

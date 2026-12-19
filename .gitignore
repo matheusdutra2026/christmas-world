@@ -2,3 +2,8 @@ __pycache__/
 .venv/
 node_modules/
 *.log
+android/.gradle/
+android/build/
+android/local.properties
+*.jks
+*.keystore

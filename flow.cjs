@@ -37,12 +37,39 @@ async function flow(browser, width, height) {
       fs.copyFileSync(file, process.env.SNAP + width + sel + ".png");
   };
   await page.goto(url);
-  await page.waitForSelector("#clock span");
+  await page.waitForFunction(
+    () =>
+      document.getElementById("clock").textContent.includes("Feliz Natal") ||
+      document.querySelector("#clock span"),
+  );
   await fit();
   await page.keyboard.press("Tab");
   assert(
     await page.locator("#home").evaluate((el) => el.matches(":focus-visible")),
   );
+  await click("#treeEntry");
+  await page.selectOption("#type", { index: 1 });
+  await page.selectOption("#star", { index: 2 });
+  await page.selectOption("#ribbon", { index: 2 });
+  await page.selectOption("#lights", { index: 1 });
+  assert.deepEqual(
+    await page.evaluate(() => {
+      const { type, star, ribbon, lights, lit } = JSON.parse(
+        localStorage.cw2,
+      ).tree;
+      return [type, star, ribbon, lights, lit];
+    }),
+    [1, 2, 2, 1, true],
+  );
+  const litPNG = await page.locator("#tree").evaluate((c) => c.toDataURL());
+  await click("#light");
+  assert.equal((await state()).tree.lit, false);
+  assert.notEqual(
+    litPNG,
+    await page.locator("#tree").evaluate((c) => c.toDataURL()),
+  );
+  await click("#reset");
+  await click("#close");
   await click("#enter");
   await click(".place");
   await fit();
@@ -136,12 +163,33 @@ async function flow(browser, width, height) {
   await click('[data-go="calendar"].place');
   await fit();
   assert.equal(await page.locator("#days button").count(), 24);
+  const canVisitThree = await page
+    .locator("#days button:nth-child(3)")
+    .isEnabled();
   if (await page.locator("#days button").first().isEnabled()) {
     await click("#days button");
     await click("#use");
     assert(await page.locator('#palette [value="10"]').count());
   }
   await page.keyboard.press("Escape");
+  if (canVisitThree) {
+    await click('[data-go="calendar"].place');
+    await click("#days button:nth-child(2)");
+    await page.waitForSelector("#heading:text-is('História do dia 2')");
+    const story = await page.textContent("#panel p");
+    await click("#close");
+    await click("#progress");
+    await click("#collection summary");
+    assert((await page.textContent("#collection")).includes(story));
+    await click("#close");
+    await click('[data-go="calendar"].place');
+    assert.equal(await page.locator("#days button.visited").count(), 2);
+    await click("#days button:nth-child(3)");
+    await click("#redeem");
+    await page.waitForSelector("#png:enabled");
+    assert.equal((await state()).model, 4);
+    await click("#close");
+  }
   await click("#theme");
   await click(".land:nth-child(2)");
   await page.reload();
@@ -193,9 +241,43 @@ async function flow(browser, width, height) {
   await page.close();
   console.log(width, "OK");
 }
+async function mobileBridge(browser) {
+  const p = await browser.newPage({
+    viewport: { width: 360, height: 760 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  p.setDefaultTimeout(5000);
+  await p.addInitScript(() => {
+    window.calls = [];
+    window.ChristmasAndroid = {
+      exportPng(name, data, share) {
+        window.calls.push([name, data.substring(0, 22), share]);
+      },
+    };
+  });
+  await p.goto(url);
+  await p.tap("#treeEntry");
+  await p.tap("#export");
+  await p.tap("#make");
+  await p.fill("#message", "Feliz Natal!\nDa família");
+  await p.tap("#png");
+  await p.tap("#share");
+  assert.deepEqual(
+    await p.evaluate(() => window.calls),
+    ["arvore", "cartao", "cartao"].map((n, i) => [
+      n,
+      "data:image/png;base64,",
+      i === 2,
+    ]),
+  );
+  await p.close();
+  console.log("Ponte de PNG simulada OK");
+}
 (async () => {
   const b = await chromium.launch({ channel: "chrome" });
   try {
+    await mobileBridge(b);
     for (const size of [
       [360, 760],
       [390, 844],

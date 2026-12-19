@@ -24,3 +24,14 @@ def surprise(now, day):
     index, kind = divmod(day - 1, 3)
     return dict(year=info['date'][:4], kind=['ornament', 'story', 'card'][kind],
                 value=STORIES[index] if kind == 1 else index)
+
+def api_response(path, now):
+    """Single route table for HTTP and the offline Android transport."""
+    import re
+    if path == '/api/natal':
+        return 200, status(now)
+    match = re.fullmatch(r'/api/advento/([1-9]|1[0-9]|2[0-4])', path)
+    if not match:
+        return 404, {'error': 'Rota inválida'}
+    data = surprise(now, int(match[1]))
+    return (200, data) if data else (403, {'error': 'Data indisponível'})
